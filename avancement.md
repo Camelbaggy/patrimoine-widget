@@ -25,7 +25,7 @@
 ## Étapes
 - [x] Étape 0 : Initialisation
 - [x] Étape 1 : Micro-Backend & SQLite
-- [ ] Étape 2 : Agrégation Crypto Read-Only
+- [x] Étape 2 : Agrégation Crypto Read-Only
 - [ ] Étape 3 : Agrégation PEA Yahoo Finance
 - [ ] Étape 4 : App Android & Widget Glance
 - [ ] Étape 5 : Tests & Déploiement ADB
@@ -35,7 +35,7 @@
 - `avancement.md` : Journal de suivi du projet et état d'avancement des étapes.
 - `.gitignore` : Ignore `.env`, bases SQLite (`*.db`), caches Python et environnements virtuels (`.venv/`).
 - `backend/requirements.txt` : Dépendances Python (`fastapi`, `uvicorn[standard]`, `pydantic`, `pydantic-settings`, `httpx`, `yfinance`).
-- `backend/.env.example` : Modèle de configuration (`API_BEARER_TOKEN`, `DB_PATH`, `CACHE_TTL_SECONDS`).
+- `backend/.env.example` : Modèle de configuration (`API_BEARER_TOKEN`, `DB_PATH`, `CACHE_TTL_SECONDS`, `ZERION_API_KEY`, `CRYPTO_WALLETS`).
 - `backend/database.py` : Couche SQLite pour `pea_positions.db` (tables `positions` et `cash`).
 - `backend/manage_pea.py` : CLI de gestion locale du PEA (`init`, `upsert`, `remove`, `set-cash`, `list`).
   - `python manage_pea.py init`
@@ -43,4 +43,6 @@
   - `python manage_pea.py remove --id <ISIN_OU_TICKER>`
   - `python manage_pea.py set-cash <MONTANT_EUR>`
   - `python manage_pea.py list`
-- `backend/main.py` : API FastAPI avec `GET /health` et `GET /api/portfolio` (auth `Authorization: Bearer <API_BEARER_TOKEN>`, cache TTL 60s, contrat JSON unique).
+- `backend/crypto_service.py` : Connecteur Crypto 100 % Read-Only via API Zerion (`GET /v1/wallets/{address}/portfolio?currency=eur` avec Basic Auth `ZERION_API_KEY:`), agrégation multi-adresses (`value`, `pnl_eur`, `pnl_pct`, `daily_change_pct`) via `httpx.AsyncClient` et repli propre à `0.0` si configuration vide ou erreur réseau.
+- `backend/main.py` : API FastAPI avec `GET /health` et `GET /api/portfolio` (auth `Authorization: Bearer <API_BEARER_TOKEN>`, cache TTL 60s, intégration `crypto_service`, contrat JSON unique).
+- `backend/test_crypto_service.py` : Tests unitaires avec mock `httpx` pour `crypto_service.py` et `GET /api/portfolio`.
