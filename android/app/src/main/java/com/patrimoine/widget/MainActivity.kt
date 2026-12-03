@@ -46,6 +46,7 @@ import com.patrimoine.widget.data.AssetSummary
 import com.patrimoine.widget.data.PortfolioData
 import com.patrimoine.widget.data.PortfolioPreferences
 import com.patrimoine.widget.network.PortfolioApi
+import com.patrimoine.widget.ui.theme.PatrimoineWidgetTheme
 import com.patrimoine.widget.util.Formatters
 import com.patrimoine.widget.widget.PortfolioWidget
 import com.patrimoine.widget.worker.PortfolioWorker
@@ -56,7 +57,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         PortfolioWorker.schedulePeriodic(applicationContext)
         setContent {
-            MaterialTheme {
+            PatrimoineWidgetTheme {
                 PortfolioScreen()
             }
         }
