@@ -26,7 +26,7 @@
 - [x] Étape 0 : Initialisation
 - [x] Étape 1 : Micro-Backend & SQLite
 - [x] Étape 2 : Agrégation Crypto Read-Only
-- [ ] Étape 3 : Agrégation PEA Yahoo Finance
+- [x] Étape 3 : Agrégation PEA Yahoo Finance
 - [ ] Étape 4 : App Android & Widget Glance
 - [ ] Étape 5 : Tests & Déploiement ADB
 
@@ -44,5 +44,7 @@
   - `python manage_pea.py set-cash <MONTANT_EUR>`
   - `python manage_pea.py list`
 - `backend/crypto_service.py` : Connecteur Crypto 100 % Read-Only via API Zerion (`GET /v1/wallets/{address}/portfolio?currency=eur` avec Basic Auth `ZERION_API_KEY:`), agrégation multi-adresses (`value`, `pnl_eur`, `pnl_pct`, `daily_change_pct`) via `httpx.AsyncClient` et repli propre à `0.0` si configuration vide ou erreur réseau.
-- `backend/main.py` : API FastAPI avec `GET /health` et `GET /api/portfolio` (auth `Authorization: Bearer <API_BEARER_TOKEN>`, cache TTL 60s, intégration `crypto_service`, contrat JSON unique).
+- `backend/pea_service.py` : Service de valorisation du PEA Fortuneo (zéro web scraping) couplant `pea_positions.db` (`positions`, `cash`) et `yfinance` (`regularMarketPrice` / `previousClose`), calculant `value`, `pnl_eur`, `pnl_pct` et `daily_change_pct` pondéré (positions + espèces), avec filtre anti-pics aberrants (repli sur `previousClose` ou `pru` si cours nul/négatif/erreur ou variation journalière > 50 %).
+- `backend/main.py` : API FastAPI avec `GET /health` et `GET /api/portfolio` (auth `Authorization: Bearer <API_BEARER_TOKEN>`, cache TTL 60s, agrégation parallèle `pea_service` + `crypto_service`, calcul `total_eur` et `daily_change_pct` global pondéré, contrat JSON unique).
 - `backend/test_crypto_service.py` : Tests unitaires avec mock `httpx` pour `crypto_service.py` et `GET /api/portfolio`.
+- `backend/test_pea_service.py` : Tests unitaires avec mock `yfinance` et SQLite temporaire pour `pea_service.py` (incluant filtre anti-pics aberrants) et agrégation PEA + Crypto sur `GET /api/portfolio`.

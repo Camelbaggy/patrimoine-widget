@@ -14,6 +14,7 @@ os.environ.setdefault("API_BEARER_TOKEN", "test_token")
 
 from crypto_service import CryptoSummary, fetch_crypto_summary  # noqa: E402
 from main import app, cache  # noqa: E402
+from pea_service import PeaSummary  # noqa: E402
 
 
 class TestCryptoService(unittest.IsolatedAsyncioTestCase):
@@ -108,10 +109,10 @@ class TestCryptoService(unittest.IsolatedAsyncioTestCase):
 class TestPortfolioEndpoint(unittest.TestCase):
     def test_portfolio_includes_crypto(self) -> None:
         cache._value = None
+        mocked_pea = PeaSummary(value=500.0, pnl_eur=0.0, pnl_pct=0.0, daily_change_pct=0.0)
         mocked = CryptoSummary(value=1500.0, pnl_eur=300.0, pnl_pct=25.0, daily_change_pct=5.0)
         with (
-            patch("main.list_positions", return_value=[]),
-            patch("main.get_cash", return_value=500.0),
+            patch("main.fetch_pea_summary", new=AsyncMock(return_value=mocked_pea)),
             patch("main.fetch_crypto_summary", new=AsyncMock(return_value=mocked)),
         ):
             with TestClient(app) as client:
