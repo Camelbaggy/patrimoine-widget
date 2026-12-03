@@ -27,13 +27,13 @@
 - [x] Étape 1 : Micro-Backend & SQLite
 - [x] Étape 2 : Agrégation Crypto Read-Only
 - [x] Étape 3 : Agrégation PEA Yahoo Finance
-- [ ] Étape 4 : App Android & Widget Glance
+- [x] Étape 4 : App Android & Widget Glance
 - [ ] Étape 5 : Tests & Déploiement ADB
 
 ## Notes techniques / Fichiers créés
 - `AGENTS.md` : Règles strictes d'architecture, sécurité (Crypto Read-Only, PEA sans scraping), contrat JSON, authentification, contraintes Android et discipline de code.
 - `avancement.md` : Journal de suivi du projet et état d'avancement des étapes.
-- `.gitignore` : Ignore `.env`, bases SQLite (`*.db`), caches Python et environnements virtuels (`.venv/`).
+- `.gitignore` : Ignore `.env`, bases SQLite (`*.db`), caches Python, environnements virtuels (`.venv/`) et artefacts Android/Gradle.
 - `backend/requirements.txt` : Dépendances Python (`fastapi`, `uvicorn[standard]`, `pydantic`, `pydantic-settings`, `httpx`, `yfinance`).
 - `backend/.env.example` : Modèle de configuration (`API_BEARER_TOKEN`, `DB_PATH`, `CACHE_TTL_SECONDS`, `ZERION_API_KEY`, `CRYPTO_WALLETS`).
 - `backend/database.py` : Couche SQLite pour `pea_positions.db` (tables `positions` et `cash`).
@@ -48,3 +48,14 @@
 - `backend/main.py` : API FastAPI avec `GET /health` et `GET /api/portfolio` (auth `Authorization: Bearer <API_BEARER_TOKEN>`, cache TTL 60s, agrégation parallèle `pea_service` + `crypto_service`, calcul `total_eur` et `daily_change_pct` global pondéré, contrat JSON unique).
 - `backend/test_crypto_service.py` : Tests unitaires avec mock `httpx` pour `crypto_service.py` et `GET /api/portfolio`.
 - `backend/test_pea_service.py` : Tests unitaires avec mock `yfinance` et SQLite temporaire pour `pea_service.py` (incluant filtre anti-pics aberrants) et agrégation PEA + Crypto sur `GET /api/portfolio`.
+- `android/settings.gradle.kts`, `android/build.gradle.kts`, `android/gradle.properties`, `android/app/build.gradle.kts`, `android/app/proguard-rules.pro` : Configuration Gradle Kotlin DSL pour Kotlin 2.0, Jetpack Compose, Jetpack Glance, Retrofit/OkHttp, WorkManager et DataStore.
+- `android/app/src/main/java/com/patrimoine/widget/data/PortfolioData.kt` : Modèles de données `PortfolioData` et `AssetSummary` alignés sur le contrat JSON unique (`total_eur`, `daily_change_pct`, `pea`, `crypto`, `updated_at`).
+- `android/app/src/main/java/com/patrimoine/widget/data/PortfolioPreferences.kt` : Stockage local `DataStore` pour l'URL API, le token Bearer, le cache JSON du portefeuille et la dernière erreur.
+- `android/app/src/main/java/com/patrimoine/widget/network/PortfolioApi.kt` : Service Retrofit `GET /api/portfolio` avec intercepteur OkHttp injectant `Authorization: Bearer <TOKEN>`.
+- `android/app/src/main/java/com/patrimoine/widget/worker/PortfolioWorker.kt` : `CoroutineWorker` gérant l'actualisation périodique (`PeriodicWorkRequest` à 15 minutes minimum) et l'actualisation manuelle immédiate, avec mise à jour des widgets Glance.
+- `android/app/src/main/java/com/patrimoine/widget/widget/PortfolioWidget.kt` : Widget `GlanceAppWidget` affichant le total en euros, la variation journalière, les totaux/PnL PEA et Crypto, le bouton d'actualisation manuel (`RefreshPortfolioAction`) et l'horodatage `updated_at` (résilience mode Doze).
+- `android/app/src/main/java/com/patrimoine/widget/widget/PortfolioWidgetReceiver.kt` : Récepteur `GlanceAppWidgetReceiver` planifiant la tâche périodique à l'activation du widget.
+- `android/app/src/main/java/com/patrimoine/widget/MainActivity.kt` : Interface Jetpack Compose permettant de configurer l'URL du backend et le token Bearer (persistés dans `DataStore`), de rafraîchir et d'afficher le détail du portefeuille.
+- `android/app/src/main/java/com/patrimoine/widget/util/Formatters.kt` : Utilitaires de formatage EUR, pourcentages signés et horodatage ISO8601.
+- `android/app/src/main/AndroidManifest.xml`, `android/app/src/main/res/xml/portfolio_widget_info.xml`, `android/app/src/main/res/values/strings.xml`, `android/app/src/main/res/values/themes.xml` : Déclaration des permissions Internet, de `MainActivity`, du `PortfolioWidgetReceiver` et des métadonnées du widget.
+

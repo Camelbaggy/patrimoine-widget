@@ -7,3 +7,9 @@ __pycache__/
 .venv/
 venv/
 .pytest_cache/
+.gradle/
+.idea/
+android/local.properties
+android/build/
+android/app/build/
+*.iml
