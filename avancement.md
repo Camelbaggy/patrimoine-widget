@@ -28,7 +28,7 @@
 - [x] Étape 2 : Agrégation Crypto Read-Only
 - [x] Étape 3 : Agrégation PEA Yahoo Finance
 - [x] Étape 4 : App Android & Widget Glance
-- [ ] Étape 5 : Tests & Déploiement ADB
+- [x] Étape 5 : Tests & Déploiement ADB
 
 ## Notes techniques / Fichiers créés
 - `AGENTS.md` : Règles strictes d'architecture, sécurité (Crypto Read-Only, PEA sans scraping), contrat JSON, authentification, contraintes Android et discipline de code.
@@ -58,4 +58,6 @@
 - `android/app/src/main/java/com/patrimoine/widget/MainActivity.kt` : Interface Jetpack Compose permettant de configurer l'URL du backend et le token Bearer (persistés dans `DataStore`), de rafraîchir et d'afficher le détail du portefeuille.
 - `android/app/src/main/java/com/patrimoine/widget/util/Formatters.kt` : Utilitaires de formatage EUR, pourcentages signés et horodatage ISO8601.
 - `android/app/src/main/AndroidManifest.xml`, `android/app/src/main/res/xml/portfolio_widget_info.xml`, `android/app/src/main/res/values/strings.xml`, `android/app/src/main/res/values/themes.xml` : Déclaration des permissions Internet, de `MainActivity`, du `PortfolioWidgetReceiver` et des métadonnées du widget.
-
+- `android/gradlew`, `android/gradlew.bat`, `android/gradle/wrapper/` : Wrapper Gradle 8.8 généré et rendu exécutable (`chmod +x android/gradlew`).
+- `android/app/src/test/java/com/patrimoine/widget/FormattersTest.kt`, `android/app/src/test/java/com/patrimoine/widget/PortfolioDataTest.kt` : Tests unitaires JUnit4 validant `Formatters` et la désérialisation JSON de `PortfolioData` (`./gradlew testDebugUnitTest` OK).
+- APK Debug compilé (`./gradlew assembleDebug`) : `android/app/build/outputs/apk/debug/app-debug.apk`.
